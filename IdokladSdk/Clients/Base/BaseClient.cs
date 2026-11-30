@@ -75,6 +75,21 @@ namespace IdokladSdk.Clients
             return data;
         }
 
+        internal async Task<ApiResult<TGetModel>> PostAsync<TPostModel, TGetModel>(
+            string resource,
+            TPostModel model,
+            JsonSerializerSettings serializerSettings,
+            CancellationToken cancellationToken)
+            where TGetModel : new()
+            where TPostModel : ValidatableModel, new()
+        {
+            ValidateModel(model);
+            var request = await CreateRequestAsync(resource, HttpMethod.Post, cancellationToken).ConfigureAwait(false);
+            request.AddJsonBody(model, serializerSettings);
+
+            return await ExecuteAsync<TGetModel>(request, cancellationToken).ConfigureAwait(false);
+        }
+
         /// <summary>
         /// DeleteAsync.
         /// </summary>
@@ -214,18 +229,14 @@ namespace IdokladSdk.Clients
         /// <param name="model">Model.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>Api result.</returns>
-        protected internal async Task<ApiResult<TGetModel>> PostAsync<TPostModel, TGetModel>(
+        protected internal Task<ApiResult<TGetModel>> PostAsync<TPostModel, TGetModel>(
             string resource,
             TPostModel model,
             CancellationToken cancellationToken)
             where TGetModel : new()
             where TPostModel : ValidatableModel, new()
         {
-            ValidateModel(model);
-            var request = await CreateRequestAsync(resource, HttpMethod.Post, cancellationToken).ConfigureAwait(false);
-            request.AddJsonBody(model, new CommonJsonSerializerSettings());
-
-            return await ExecuteAsync<TGetModel>(request, cancellationToken).ConfigureAwait(false);
+            return PostAsync<TPostModel, TGetModel>(resource, model, new CommonJsonSerializerSettings(), cancellationToken);
         }
 
         /// <summary>

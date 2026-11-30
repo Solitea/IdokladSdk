@@ -51,6 +51,7 @@ namespace IdokladSdk.Validation.Detailed.Model
 
                 case nameof(RequiredIfHasValueAttribute): return ValidationType.RequiredIfHasValue;
 
+                case nameof(ReceivedInvoiceRequiredIdAttribute):
                 case nameof(RequiredNonDefaultAttribute): return ValidationType.RequiredNonDefault;
 
                 case nameof(IdentificationNumberPostAttribute): return ValidationType.IdentificationNumber;
@@ -65,6 +66,7 @@ namespace IdokladSdk.Validation.Detailed.Model
 
                 case nameof(MinPasswordStrengthAttribute): return ValidationType.MinPasswordStrength;
 
+                case nameof(ReceivedInvoiceMaturityDateAttribute):
                 case nameof(DateGreaterThanOrEqualThanAnotherDateAttribute): return ValidationType.DateGreaterOrEqualThanAnotherDate;
 
                 case nameof(MinValueAttribute): return ValidationType.MinValue;

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,6 +8,9 @@ using IdokladSdk.Enums;
 using IdokladSdk.Models.ReceivedInvoice;
 using IdokladSdk.Requests.ReceivedInvoice;
 using IdokladSdk.Response;
+using IdokladSdk.Serialization;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace IdokladSdk.Clients
 {
@@ -24,6 +28,11 @@ namespace IdokladSdk.Clients
         IPatchRequest<ReceivedInvoicePatchModel, ReceivedInvoiceGetModel>,
         IRecountRequest<ReceivedInvoiceRecountPostModel, ReceivedInvoiceRecountGetModel>
     {
+        private static readonly CommonJsonSerializerSettings DefaultModelPostSettings = new CommonJsonSerializerSettings
+        {
+            ContractResolver = new DefaultModelPostContractResolver()
+        };
+
         /// <summary>
         /// Initializes a new instance of the <see cref="ReceivedInvoiceClient"/> class.
         /// </summary>
@@ -43,7 +52,9 @@ namespace IdokladSdk.Clients
             return GetAsync<ReceivedInvoiceDefaultGetModel>(resource, null, cancellationToken);
         }
 
-        /// <inheritdoc />
+        /// <summary>Returns a default model for a received invoice (document type 5).</summary>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The default received invoice model.</returns>
         public Task<ApiResult<ReceivedInvoiceDefaultGetModel>> DefaultAsync(CancellationToken cancellationToken = default)
         {
             return DefaultAsync<ReceivedInvoiceDefaultGetModel>(cancellationToken);
@@ -78,7 +89,8 @@ namespace IdokladSdk.Clients
         }
 
         /// <summary>
-        /// Returns new entity with property values based on inbox record suitable for subsequent editing and storing.
+        /// Returns a default model with the document type derived from the Inbox item.
+        /// For Peppol e-invoices, the API determines the type from the XML.
         /// </summary>
         /// <param name="inboxId">Inbox record ID.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -112,6 +124,12 @@ namespace IdokladSdk.Clients
         /// <inheritdoc />
         public Task<ApiResult<ReceivedInvoiceGetModel>> PostAsync(ReceivedInvoicePostModel model, CancellationToken cancellationToken = default)
         {
+            if (model is ReceivedInvoiceDefaultGetModel)
+            {
+                return PostAsync<ReceivedInvoicePostModel, ReceivedInvoiceGetModel>(
+                    ResourceUrl, model, DefaultModelPostSettings, cancellationToken);
+            }
+
             return PostAsync<ReceivedInvoicePostModel, ReceivedInvoiceGetModel>(model, cancellationToken);
         }
 
@@ -126,6 +144,19 @@ namespace IdokladSdk.Clients
         public Task<ApiResult<ReceivedInvoiceGetModel>> UpdateAsync(ReceivedInvoicePatchModel model, CancellationToken cancellationToken = default)
         {
             return PatchAsync<ReceivedInvoicePatchModel, ReceivedInvoiceGetModel>(model, cancellationToken);
+        }
+
+        private sealed class DefaultModelPostContractResolver : DefaultContractResolver
+        {
+            protected override IList<JsonProperty> CreateProperties(Type type, MemberSerialization memberSerialization)
+            {
+                if (typeof(ReceivedInvoiceDefaultGetModel).IsAssignableFrom(type))
+                {
+                    type = typeof(ReceivedInvoicePostModel);
+                }
+
+                return base.CreateProperties(type, memberSerialization);
+            }
         }
     }
 }
