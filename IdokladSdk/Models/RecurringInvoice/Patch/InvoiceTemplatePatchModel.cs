@@ -73,6 +73,16 @@ namespace IdokladSdk.Models.RecurringInvoice
         public bool? IsEet { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indication whether the recurring invoice is an e-invoice.
+        /// </summary>
+        public bool? IsEInvoice { get; set; }
+
+        /// <summary>
+        /// Gets or sets E-invoice channel.
+        /// </summary>
+        public RecurringEInvoiceChannel? EInvoiceChannel { get; set; }
+
+        /// <summary>
         /// Gets or sets invoice items.
         /// </summary>
         public List<InvoiceItemTemplatePatchModel> Items { get; set; }

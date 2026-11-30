@@ -29,6 +29,9 @@ namespace IdokladSdk.Requests.RecurringInvoice.Filter
         /// <inheritdoc cref="InvoiceTemplateListGetModel.DocumentType"/>
         public FilterItem<RecurringDocumentType> DocumentType { get; set; } = new FilterItem<RecurringDocumentType>(nameof(InvoiceTemplateListGetModel.DocumentType));
 
+        /// <inheritdoc cref="InvoiceTemplateListGetModel.IsEInvoice"/>
+        public FilterItem<bool> IsEInvoice { get; set; } = new FilterItem<bool>(nameof(InvoiceTemplateListGetModel.IsEInvoice));
+
         /// <inheritdoc cref="IssuedInvoiceListGetModel.PartnerId"/>
         public FilterItem<int> PartnerId { get; set; } = new FilterItem<int>(nameof(InvoiceTemplateListGetModel.Partner.Id));
 
