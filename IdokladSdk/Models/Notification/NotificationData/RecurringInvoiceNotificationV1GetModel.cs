@@ -28,7 +28,7 @@ namespace IdokladSdk.Models.Notification.NotificationData
         public DocumentType DocumentType { get; set; }
 
         /// <summary>
-        /// Gets or sets E-invoice delivery status
+        /// Gets or sets E-invoice delivery status.
         /// </summary>
         public RecurringInvoiceDeliveryResult? EInvoicingStatus { get; set; }
     }
