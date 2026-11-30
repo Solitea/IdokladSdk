@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using IdokladSdk.Clients.Interfaces;
 using IdokladSdk.Enums;
+using IdokladSdk.Exceptions;
 using IdokladSdk.Models.ReceivedInvoice;
+using IdokladSdk.Requests.Extensions;
 using IdokladSdk.Requests.ReceivedInvoice;
 using IdokladSdk.Response;
 using IdokladSdk.Serialization;
@@ -126,8 +129,7 @@ namespace IdokladSdk.Clients
         {
             if (model is ReceivedInvoiceDefaultGetModel)
             {
-                return PostAsync<ReceivedInvoicePostModel, ReceivedInvoiceGetModel>(
-                    ResourceUrl, model, DefaultModelPostSettings, cancellationToken);
+                return PostDefaultModelAsync(model, cancellationToken);
             }
 
             return PostAsync<ReceivedInvoicePostModel, ReceivedInvoiceGetModel>(model, cancellationToken);
@@ -144,6 +146,21 @@ namespace IdokladSdk.Clients
         public Task<ApiResult<ReceivedInvoiceGetModel>> UpdateAsync(ReceivedInvoicePatchModel model, CancellationToken cancellationToken = default)
         {
             return PatchAsync<ReceivedInvoicePatchModel, ReceivedInvoiceGetModel>(model, cancellationToken);
+        }
+
+        private async Task<ApiResult<ReceivedInvoiceGetModel>> PostDefaultModelAsync(
+            ReceivedInvoicePostModel model, CancellationToken cancellationToken)
+        {
+            var validationResult = model.Validate();
+            if (!validationResult.IsValid)
+            {
+                throw new IdokladValidationException(validationResult.InvalidProperties);
+            }
+
+            var request = await CreateRequestAsync(ResourceUrl, HttpMethod.Post, cancellationToken).ConfigureAwait(false);
+            request.AddJsonBody(model, DefaultModelPostSettings);
+
+            return await ExecuteAsync<ReceivedInvoiceGetModel>(request, cancellationToken).ConfigureAwait(false);
         }
 
         private sealed class DefaultModelPostContractResolver : DefaultContractResolver
