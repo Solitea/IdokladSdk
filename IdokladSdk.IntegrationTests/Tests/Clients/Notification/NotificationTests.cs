@@ -55,7 +55,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.Notification
         }
 
         [Test]
-        public async Task GetList_ApiLimitNotification_Success()
+        public async Task GetList_ApiLimitNotificationV1_Success()
         {
             // Act
             var result = await NotificationClient.List()
@@ -65,7 +65,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.Notification
 
             // Assert
             AssertNonEmptyListResult(result);
-            AssertApiLimitNotification(result.Items.First());
+            AssertApiLimitNotification(result.Items.First(n => n.NotificationType == nameof(ApiLimitExceededNotificationV1GetModel)));
         }
 
         [Test]
