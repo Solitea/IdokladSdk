@@ -1,4 +1,5 @@
 ﻿using System;
+using IdokladSdk.Enums;
 using IdokladSdk.Models.Payment.DocumentPayments.Sales.List;
 using IdokladSdk.Requests.Core.Modifiers.Filters;
 using IdokladSdk.Requests.Core.Modifiers.Filters.Common;
@@ -24,6 +25,9 @@ namespace IdokladSdk.Requests.DocumentPayment.Sales.Filter
 
         /// <inheritdoc cref="SalesDocumentPaymentListGetModel.PaidDocument"/>
         public ContainFilterItem<string> DocumentNumber { get; set; } = new ContainFilterItem<string>(nameof(SalesDocumentPaymentListGetModel.PaidDocument.DocumentNumber));
+
+        /// <inheritdoc cref="SalesDocumentPaymentListGetModel.PaidDocument"/>
+        public ContainFilterItem<ApiSalesPaymentForDocumentType> DocumentType { get; set; } = new ContainFilterItem<ApiSalesPaymentForDocumentType>(nameof(SalesDocumentPaymentListGetModel.PaidDocument.DocumentType));
 
         /// <inheritdoc cref="SalesDocumentPaymentListGetModel.PaidDocument"/>
         public ContainArrayFilterItem DocumentId { get; set; } = new ContainArrayFilterItem("DocumentId");

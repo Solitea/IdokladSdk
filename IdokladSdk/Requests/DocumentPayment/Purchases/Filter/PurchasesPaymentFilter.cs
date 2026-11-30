@@ -1,4 +1,5 @@
 ﻿using System;
+using IdokladSdk.Enums;
 using IdokladSdk.Models.Payment.DocumentPayments.Purchases.List;
 using IdokladSdk.Requests.Core.Modifiers.Filters;
 using IdokladSdk.Requests.Core.Modifiers.Filters.Common;
@@ -20,6 +21,10 @@ namespace IdokladSdk.Requests.DocumentPayment.Purchases.Filter
         /// <inheritdoc cref="PurchaseDocumentPaymentListGetModel.PaidDocument"/>
         public ContainFilterItem<string> DocumentNumber { get; set; } =
             new ContainFilterItem<string>(nameof(PurchaseDocumentPaymentListGetModel.PaidDocument.DocumentNumber));
+
+        /// <inheritdoc cref="PurchaseDocumentPaymentListGetModel.PaidDocument"/>
+        public ContainFilterItem<PurchasePaymentForDocumentType> DocumentType { get; set; } =
+            new ContainFilterItem<PurchasePaymentForDocumentType>(nameof(PurchaseDocumentPaymentListGetModel.PaidDocument.DocumentType));
 
         /// <inheritdoc cref="PurchaseDocumentPaymentListGetModel.PaidDocument"/>
         public FilterItem<int> PartnerId { get; set; } =
