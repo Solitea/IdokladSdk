@@ -48,7 +48,7 @@ namespace IdokladSdk.Models.IssuedDocumentPayment
         public EetResponsibility EetResponsibility { get; set; }
 
         /// <summary>
-        /// Gets or sets eetStatus.
+        /// Gets or sets the EET registration status.
         /// Only for Cz Legislation.
         /// </summary>
         public EetStatus EetStatus { get; set; }
@@ -87,7 +87,7 @@ namespace IdokladSdk.Models.IssuedDocumentPayment
         public bool IsConfirmationSent { get; set; }
 
         /// <summary>
-        /// Gets or sets a value Indicating whether the document of payment is registered in electronics records of sales.
+        /// Gets or sets a value indicating whether EET is enabled for the payment.
         /// Only for Cz Legislation.
         /// </summary>
         public bool IsEet { get; set; }
