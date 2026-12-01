@@ -7,6 +7,7 @@ using IdokladSdk.IntegrationTests.Core;
 using IdokladSdk.IntegrationTests.Core.Extensions;
 using IdokladSdk.IntegrationTests.Core.Helpers;
 using IdokladSdk.Models.IssuedDocumentPayment;
+using IdokladSdk.Models.RegisteredSale;
 using NUnit.Framework;
 
 namespace IdokladSdk.IntegrationTests.Tests.Clients.IssuedDocumentPayment
@@ -42,6 +43,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.IssuedDocumentPayment
             model.DateOfPayment = null;
             var unpaidInvoiceId = (await DokladSdkTestsHelper.CreateDefaultIssuedInvoiceAsync(DokladApi, model)).Id;
             var defaultPayment = await _client.DefaultAsync(unpaidInvoiceId).AssertResult();
+            defaultPayment.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false, };
 
             // Act
             var postedPayment = await _client.PostAsync(defaultPayment).AssertResult();
@@ -67,6 +69,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.IssuedDocumentPayment
             model.DateOfPayment = null;
             var unpaidInvoiceId = (await DokladSdkTestsHelper.CreateDefaultIssuedInvoiceAsync(DokladApi, model)).Id;
             var defaultPayment = await _client.DefaultAsync(unpaidInvoiceId).AssertResult();
+            defaultPayment.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false, };
             var batch = new List<IssuedDocumentPaymentPostModel> { defaultPayment };
 
             // Act
@@ -115,7 +118,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.IssuedDocumentPayment
             model.DateOfPayment = null;
             var unpaidInvoiceId = (await DokladSdkTestsHelper.CreateDefaultIssuedInvoiceAsync(DokladApi, model)).Id;
             var defaultPayment = await _client.DefaultAsync(unpaidInvoiceId).AssertResult();
-
+            defaultPayment.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false, };
             // Act
             var postedPayment = await _client.PostAsync(defaultPayment).AssertResult();
 
@@ -191,6 +194,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.IssuedDocumentPayment
             model.DateOfPayment = null;
             var unpaidInvoiceId = (await DokladSdkTestsHelper.CreateDefaultIssuedInvoiceAsync(DokladApi, model)).Id;
             var defaultPayment = await _client.DefaultAsync(unpaidInvoiceId).AssertResult();
+            defaultPayment.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false, };
             var batch = new List<IssuedDocumentPaymentPostModel> { defaultPayment };
             var postedPayments = await _client.PostAsync(batch).AssertResult();
             var postedPayment = postedPayments.First();

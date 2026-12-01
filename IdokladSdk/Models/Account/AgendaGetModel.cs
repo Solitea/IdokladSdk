@@ -74,9 +74,20 @@ namespace IdokladSdk.Models.Account
         public AgendaDeleteStatus DeleteStatus { get; set; }
 
         /// <summary>
-        /// Gets or sets eet regime.
+        /// Gets or sets the legacy EET regime.
         /// </summary>
+        [Obsolete("Use IsEet to determine the current EET status.")]
         public EetRegime EetRegime { get; set; }
+
+        /// <summary>
+        /// Gets or sets the taxpayer identification number for EET.
+        /// </summary>
+        public string Eic { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether EET is enabled for the agenda.
+        /// </summary>
+        public bool IsEet { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether agenda has already created an invoice.

@@ -32,6 +32,10 @@ namespace IdokladSdk.Models.IssuedDocumentPayment
         /// Gets or sets electronic records of sales information.
         /// Only for Cz legislation.
         /// </summary>
+        /// <remarks>
+        /// EET can only be enabled if it is enabled on the invoice and allowed by the payment option.
+        /// The EET responsibility must match the invoice. For iDoklad-managed EET, the payment date cannot be in the future.
+        /// </remarks>
         public ElectronicRecordsOfSalesPostModel ElectronicRecordsOfSales { get; set; }
 
         /// <summary>
@@ -56,6 +60,10 @@ namespace IdokladSdk.Models.IssuedDocumentPayment
         /// Gets or sets POS equipment Id.
         /// Only for Cz legislation.
         /// </summary>
+        /// <remarks>
+        /// Required for iDoklad-managed EET, and the equipment must be registered for EET.
+        /// If EET is enabled and the equipment is linked to a cash register, the register must use the invoice currency.
+        /// </remarks>
         [NullableForeignKey]
         public int? SalesPosEquipmentId { get; set; }
 

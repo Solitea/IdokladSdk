@@ -36,7 +36,6 @@ namespace IdokladSdk.Models.CashVoucher
         /// <summary>
         /// Gets or sets electronic records of sales information.
         /// </summary>
-        [Obsolete]
         public ElectronicRecordsOfSalesPostModel ElectronicRecordsOfSales { get; set; }
 
         /// <summary>

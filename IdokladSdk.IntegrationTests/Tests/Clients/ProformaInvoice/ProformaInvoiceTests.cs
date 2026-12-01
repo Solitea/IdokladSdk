@@ -11,6 +11,7 @@ using IdokladSdk.IntegrationTests.Core.Extensions;
 using IdokladSdk.Models.DeliveryAddress;
 using IdokladSdk.Models.DocumentAddress;
 using IdokladSdk.Models.ProformaInvoice;
+using IdokladSdk.Models.RegisteredSale;
 using IdokladSdk.Requests.Core.Extensions;
 using NUnit.Framework;
 
@@ -383,6 +384,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.ProformaInvoice
             issuedDocumentPayment.PaymentAmount = 100;
             issuedDocumentPayment.DateOfPayment = new DateTime(2023, 12, 6, 0, 0, 0, DateTimeKind.Utc);
             issuedDocumentPayment.CreateIssuedTaxDocument = true;
+            issuedDocumentPayment.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false, };
             var issuedDocumentPaymentResult = await _issuedDocumentPaymentClient.PostAsync(issuedDocumentPayment).AssertResult();
             var issuedDocumentPayment2 = await _issuedDocumentPaymentClient.DefaultAsync(proformaResult.Id).AssertResult();
             issuedDocumentPayment2.PaymentAmount = 100;

@@ -40,12 +40,14 @@ namespace IdokladSdk.Clients
         public override string ResourceUrl { get; } = "/IssuedDocumentPayments";
 
         /// <inheritdoc/>
+        /// <remarks>The API can include the invoice's EET settings in the default payment model.</remarks>
         public Task<ApiResult<IssuedDocumentPaymentPostModel>> DefaultAsync(int id, CancellationToken cancellationToken = default)
         {
             return DefaultAsync<IssuedDocumentPaymentPostModel>(id, cancellationToken);
         }
 
         /// <inheritdoc/>
+        /// <remarks>A payment registered for EET by iDoklad cannot be deleted.</remarks>
         public Task<ApiResult<bool>> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
             return DeleteAsync<bool>(id, cancellationToken);
@@ -54,6 +56,7 @@ namespace IdokladSdk.Clients
         /// <summary>
         /// Deletes entities.
         /// </summary>
+        /// <remarks>A payment registered for EET by iDoklad cannot be deleted.</remarks>
         /// <param name="idBatch">List of entity ids.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns><see cref="ApiBatchResult{TData}"/> instance.</returns>
@@ -74,6 +77,7 @@ namespace IdokladSdk.Clients
         }
 
         /// <inheritdoc/>
+        /// <remarks>The API rejects this operation if any payment on the invoice was registered for EET by iDoklad.</remarks>
         public Task<ApiResult<bool>> FullyUnpayAsync(int invoiceId, CancellationToken cancellationToken = default)
         {
             var resourceUrl = $"{ResourceUrl}/FullyUnpay/{invoiceId}";
@@ -83,8 +87,11 @@ namespace IdokladSdk.Clients
         /// <summary>
         /// Fully pays document.
         /// </summary>
+        /// <remarks>
+        /// When EET applies, the API looks for registered POS equipment in the invoice currency and prefers the default cash register.
+        /// </remarks>
         /// <param name="invoiceId">Id of invoice.</param>
-        /// <param name="dateOfPayment">Date of payment.</param>
+        /// <param name="dateOfPayment">Date of payment. For an invoice with EET enabled, the date cannot be in the future.</param>
         /// <param name="salesPosEquipmentId">Sales pos equipment id.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns><see cref="ApiResult{TData}"/> instance containing <c>true</c> if full pay was successful, otherwise <c>false</c>.</returns>

@@ -415,9 +415,9 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.Notification
         private void AssertEetUnregisteredSalesNotification(NotificationListGetModel notification)
         {
             AssertNotification(notification);
-            var notificationData = notification.NotificationData as EetUnregisteredSalesNotificationV1GetModel;
+            var notificationData = notification.NotificationData as EetUnregisteredSalesNotificationV2GetModel;
             Assert.That(notificationData, Is.Not.Null);
-            Assert.That(notificationData.CountUnregistered, Is.Not.Zero);
+            Assert.That(notificationData.DocumentNumber, Is.Not.Zero);
         }
 
         private void AssertNonEmptyListResult(Page<NotificationListGetModel> result)

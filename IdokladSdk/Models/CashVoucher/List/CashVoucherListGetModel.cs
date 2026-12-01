@@ -41,7 +41,6 @@ namespace IdokladSdk.Models.CashVoucher
         /// <summary>
         /// Gets or sets responsibility for handling of electronic records of sales.
         /// </summary>
-        [Obsolete]
         public EetResponsibility EetResponsibility { get; set; }
 
         /// <summary>
@@ -154,7 +153,6 @@ namespace IdokladSdk.Models.CashVoucher
         /// <summary>
         /// Gets or sets registered sale.
         /// </summary>
-        [Obsolete]
         public RegisteredSaleListGetModel RegisteredSale { get; set; }
 
         /// <summary>
