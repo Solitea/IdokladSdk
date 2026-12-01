@@ -1,4 +1,5 @@
 ﻿using System;
+using IdokladSdk.Enums;
 using IdokladSdk.Models.IssuedDocumentPayment;
 using IdokladSdk.Requests.Core.Modifiers.Filters;
 using IdokladSdk.Requests.Core.Modifiers.Filters.Common;
@@ -24,8 +25,14 @@ namespace IdokladSdk.Requests.IssuedDocumentPayment.Filter
         /// <inheritdoc cref="IssuedDocumentPaymentListGetModel.DateOfPayment"/>
         public CompareFilterItem<DateTime> DateOfPayment { get; set; } = new CompareFilterItem<DateTime>(nameof(IssuedDocumentPaymentListGetModel.DateOfPayment));
 
+        /// <inheritdoc cref="IssuedDocumentPaymentListGetModel.EetStatus"/>
+        public FilterItem<EetStatus> EetStatus { get; set; } = new FilterItem<EetStatus>(nameof(IssuedDocumentPaymentListGetModel.EetStatus));
+
         /// <inheritdoc cref="IssuedDocumentPaymentListGetModel.InvoiceDocumentNumber"/>
         public ContainFilterItem<string> InvoiceDocumentNumber { get; set; } = new ContainFilterItem<string>(nameof(IssuedDocumentPaymentListGetModel.InvoiceDocumentNumber));
+
+        /// <inheritdoc cref="IssuedDocumentPaymentListGetModel.IsEet"/>
+        public FilterItem<bool> IsEet { get; set; } = new FilterItem<bool>(nameof(IssuedDocumentPaymentListGetModel.IsEet));
 
         /// <inheritdoc cref="IssuedDocumentPaymentListGetModel.Partner"/>
         public ContainFilterItem<string> Partner { get; set; } = new ContainFilterItem<string>(nameof(IssuedDocumentPaymentListGetModel.Partner));

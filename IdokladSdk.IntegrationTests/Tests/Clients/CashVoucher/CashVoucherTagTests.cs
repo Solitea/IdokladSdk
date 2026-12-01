@@ -4,6 +4,7 @@ using IdokladSdk.Clients;
 using IdokladSdk.Enums;
 using IdokladSdk.IntegrationTests.Core.Tags;
 using IdokladSdk.Models.CashVoucher;
+using IdokladSdk.Models.RegisteredSale;
 using IdokladSdk.Requests.CashVoucher;
 using IdokladSdk.Requests.CashVoucher.Filter;
 using IdokladSdk.Requests.Core.Modifiers.Expand.Structure;
@@ -22,7 +23,12 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
 
         protected override int EntityWithTags2Id => 588919;
 
-        protected override Task<ApiResult<CashVoucherDefaultGetModel>> DefaultAsync() => Client.DefaultAsync(MovementType.Issue);
+        protected override Task<ApiResult<CashVoucherDefaultGetModel>> DefaultAsync()
+        {
+            var model = Client.DefaultAsync(MovementType.Issue);
+            model.Result.Data.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false, };
+            return model;
+        }
 
         protected override void SetRequiredProperties(CashVoucherPostModel postModel)
         {

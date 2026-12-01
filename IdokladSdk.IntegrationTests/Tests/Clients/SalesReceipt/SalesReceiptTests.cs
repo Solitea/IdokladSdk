@@ -349,9 +349,9 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.SalesReceipt
         {
             // Arrange
             var defaultSalesReceipt = await _client.DefaultAsync().AssertResult();
-            defaultSalesReceipt.SalesPosEquipmentId = SalesPosEquipmentId;
             defaultSalesReceipt.Name = "Test";
             defaultSalesReceipt.Items.First().Name = "Test";
+            defaultSalesReceipt.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false, };
 
             var postResult = await _client.PostAsync(defaultSalesReceipt).AssertResult();
             _salesReceiptIds.Add(postResult.Id);
