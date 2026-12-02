@@ -1,6 +1,7 @@
 ﻿using System;
 using IdokladSdk.Enums;
 using IdokladSdk.Requests.Core.Modifiers.Filters.Common;
+using IdokladSdk.Requests.DocumentPayment.Sales.Filter;
 using IdokladSdk.Requests.IssuedDocumentPayment.Filter;
 using IdokladSdk.UnitTests.Tests.Modifiers.Model;
 using NUnit.Framework;
@@ -14,6 +15,15 @@ namespace IdokladSdk.UnitTests.Tests.Modifiers
         public void IssuedDocumentPaymentFilter_WithEetFilters_ReturnsCorrectQueryParam()
         {
             var modifier = new FilterModifier<IssuedDocumentPaymentFilter>();
+            modifier.Filter(f => f.IsEet.IsEqual(true) && f.EetStatus.IsEqual(EetStatus.Registered));
+
+            Assert.That(modifier.GetQueryParameters()["filter"], Is.EqualTo("((IsEet~eq~true)~and~(EetStatus~eq~Registered))"));
+        }
+
+        [Test]
+        public void SalesPaymentFilter_WithEetFilters_ReturnsCorrectQueryParam()
+        {
+            var modifier = new FilterModifier<SalesPaymentFilter>();
             modifier.Filter(f => f.IsEet.IsEqual(true) && f.EetStatus.IsEqual(EetStatus.Registered));
 
             Assert.That(modifier.GetQueryParameters()["filter"], Is.EqualTo("((IsEet~eq~true)~and~(EetStatus~eq~Registered))"));

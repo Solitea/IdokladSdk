@@ -9,7 +9,7 @@ namespace IdokladSdk.Models.Payment.DocumentPayments.Sales.Detail
     /// <summary>
     /// SalesDocumentPaymentForIssuedInvoiceGetModel.
     /// </summary>
-    public class SalesDocumentPaymentForIssuedInvoiceGetModel : PaymentBaseGetModel
+    public class SalesDocumentPaymentForIssuedInvoiceGetModel : SalesDocumentPaymentBaseGetModel
     {
         /// <summary>
         /// Gets or sets bank statement.

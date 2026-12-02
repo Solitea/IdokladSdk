@@ -10,7 +10,7 @@ namespace IdokladSdk.Models.Payment.DocumentPayments.Sales.Detail
     /// <summary>
     /// SalesDocumentPaymentForProformaInvoiceGetModel.
     /// </summary>
-    public class SalesDocumentPaymentForProformaInvoiceGetModel : PaymentBaseGetModel
+    public class SalesDocumentPaymentForProformaInvoiceGetModel : SalesDocumentPaymentBaseGetModel
     {
         /// <summary>
         /// Gets or sets accounting invoice.

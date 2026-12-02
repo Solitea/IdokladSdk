@@ -1,5 +1,7 @@
 ﻿using System;
+using IdokladSdk.Enums;
 using IdokladSdk.Models.Common;
+using IdokladSdk.Models.Payment.DocumentPayments.Sales.Detail;
 using IdokladSdk.Models.Payment.DocumentPayments.Sales.SubModels;
 
 namespace IdokladSdk.Models.Payment.DocumentPayments.Sales.List
@@ -29,6 +31,12 @@ namespace IdokladSdk.Models.Payment.DocumentPayments.Sales.List
         /// </summary>
         public DateTime DateOfPayment { get; set; }
 
+        /// <inheritdoc cref="SalesDocumentPaymentBaseGetModel.EetResponsibility"/>
+        public EetResponsibility EetResponsibility { get; set; }
+
+        /// <inheritdoc cref="SalesDocumentPaymentBaseGetModel.EetStatus"/>
+        public EetStatus EetStatus { get; set; }
+
         /// <inheritdoc/>
         public int Id { get; set; }
 
@@ -41,6 +49,9 @@ namespace IdokladSdk.Models.Payment.DocumentPayments.Sales.List
         /// Gets or sets a value indicating whether confirmation is sent.
         /// </summary>
         public bool IsConfirmationSent { get; set; }
+
+        /// <inheritdoc cref="SalesDocumentPaymentBaseGetModel.IsEet"/>
+        public bool IsEet { get; set; }
 
         /// <summary>
         /// Gets or sets issued tax document id.
