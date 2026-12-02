@@ -11,6 +11,7 @@ using IdokladSdk.Models.CashVoucher.Pair;
 using IdokladSdk.Models.CashVoucher.Recount;
 using IdokladSdk.Models.Common.PairedDocument;
 using IdokladSdk.Models.IssuedInvoice;
+using IdokladSdk.Models.RegisteredSale;
 using NUnit.Framework;
 
 namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
@@ -23,6 +24,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
         private const int UnpaidIssuedInvoice = 914456;
         private const int UnpaidReceivedInvoice = 165460;
         private readonly List<int> _invoiceIdsToDelete = new List<int>();
+        private readonly List<int> _voucherIdsToDelete = new List<int>();
 
         private CashVoucherClient _client;
         private IssuedInvoiceClient _issuedInvoiceClient;
@@ -88,6 +90,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
             var invoice = await CreateInvoice();
             _invoiceIdsToDelete.Add(invoice.Id);
             var cashVoucherForPairing = await CreateCashVoucher();
+            _voucherIdsToDelete.Add(cashVoucherForPairing.Id);
             var pairModel = new CashVoucherPairPostModel
             {
                 CashVoucherId = cashVoucherForPairing.Id,
@@ -114,7 +117,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
             var cashVoucherName = $"Issued invoice for test: {invoice.Id}";
 
             // Act
-            var defaultCashVoucher = await _client.DefaultAsync(PairedDocumentType.IssuedInvoice, invoice.Id).AssertResult();
+            var defaultCashVoucher = await GetDefaultVoucherForInvoiceAsync(invoice.Id);
             defaultCashVoucher.Name = cashVoucherName;
             var cashVoucher = await _client.PostAsync(defaultCashVoucher).AssertResult();
             try
@@ -137,7 +140,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
             var invoice = await CreateInvoice();
             _invoiceIdsToDelete.Add(invoice.Id);
             var cashVoucherName = $"Issued invoice for test: {invoice.Id}";
-            var defaultCashVoucher = await _client.DefaultAsync(PairedDocumentType.IssuedInvoice, invoice.Id).AssertResult();
+            var defaultCashVoucher = await GetDefaultVoucherForInvoiceAsync(invoice.Id);
             defaultCashVoucher.Name = cashVoucherName;
             var cashVoucher = await _client.PostAsync(defaultCashVoucher).AssertResult();
 
@@ -202,8 +205,9 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
             // Arrange
             var issuedInvoice = await CreateInvoice();
             _invoiceIdsToDelete.Add(issuedInvoice.Id);
-            var defaultCashVoucher = await _client.DefaultAsync(PairedDocumentType.IssuedInvoice, issuedInvoice.Id).AssertResult();
+            var defaultCashVoucher = await GetDefaultVoucherForInvoiceAsync(issuedInvoice.Id);
             var postedCashVoucher = await _client.PostAsync(defaultCashVoucher).AssertResult();
+            _voucherIdsToDelete.Add(postedCashVoucher.Id);
             Assert.That(postedCashVoucher.PairedDocument, Is.Not.Null);
             var bankStatementPatchModel = new CashVoucherPatchModel { Id = postedCashVoucher.Id, PairedDocument = new PairedDocumentPatchModel { DocumentId = null, DocumentType = null }, };
 
@@ -217,8 +221,15 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
         [OneTimeTearDown]
         public async Task TearDown()
         {
-            var tasks = _invoiceIdsToDelete.Select(id => _issuedInvoiceClient.DeleteAsync(id));
-            await Task.WhenAll(tasks);
+            foreach (var id in _voucherIdsToDelete)
+            {
+                Assert.That(await _client.DeleteAsync(id).AssertResult(), Is.True, $"Cash voucher {id}");
+            }
+
+            foreach (var id in _invoiceIdsToDelete)
+            {
+                Assert.That(await _issuedInvoiceClient.DeleteAsync(id).AssertResult(), Is.True, $"Issued invoice {id}");
+            }
         }
 
         private static IList<object> GetDefaultVouchers()
@@ -235,6 +246,13 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashVoucher
             defaultInvoice.Items.Add(new IssuedInvoiceItemPostModel { Name = "Test", Amount = 1, UnitPrice = 150 });
             var invoice = await _issuedInvoiceClient.PostAsync(defaultInvoice).AssertResult();
             return invoice;
+        }
+
+        private async Task<CashVoucherDefaultGetModel> GetDefaultVoucherForInvoiceAsync(int invoiceId)
+        {
+            var model = await _client.DefaultAsync(PairedDocumentType.IssuedInvoice, invoiceId).AssertResult();
+            model.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false };
+            return model;
         }
 
         private async Task<CashVoucherGetModel> CreateCashVoucher()

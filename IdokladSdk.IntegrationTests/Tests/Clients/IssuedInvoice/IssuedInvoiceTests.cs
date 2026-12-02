@@ -84,15 +84,15 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.IssuedInvoice
         }
 
         [Test]
-        [Order(3)]
         public async Task GetAsync_Expand_SuccessfullyGet()
         {
             // Act
-            var data = await _issuedInvoiceClient.Detail(_issuedInvoiceId)
+            var data = await _issuedInvoiceClient.Detail(InvoiceId)
                 .Include(s => s.Partner).GetAsync().AssertResult();
 
-            Assert.That(data.Id, Is.EqualTo(_issuedInvoiceId));
+            Assert.That(data.Id, Is.EqualTo(InvoiceId));
             Assert.That(data.Partner, Is.Not.Null);
+            Assert.That(data.Partner.Id, Is.EqualTo(data.PartnerId));
         }
 
         [Test]

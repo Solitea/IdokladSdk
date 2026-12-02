@@ -7,6 +7,7 @@ using IdokladSdk.IntegrationTests.Core;
 using IdokladSdk.IntegrationTests.Core.Extensions;
 using IdokladSdk.IntegrationTests.Core.Helpers;
 using IdokladSdk.Models.IssuedDocumentPayment;
+using IdokladSdk.Models.IssuedInvoice;
 using IdokladSdk.Models.RegisteredSale;
 using NUnit.Framework;
 
@@ -39,26 +40,47 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.IssuedDocumentPayment
         public async Task PaymentAsync_Post_Successfully()
         {
             // Arrange
-            var model = DokladSdkTestsHelper.GetDefaultIssuedInvoicePostModel();
+            var invoiceClient = DokladApi.IssuedInvoiceClient;
+            var model = await invoiceClient.DefaultAsync().AssertResult();
+            model.PartnerId = TestConstants.DefaultPartnerId;
+            model.PaymentOptionId = TestConstants.DefaultPaymentOptionId;
+            model.Description = TestConstants.DefaultDescription;
             model.DateOfPayment = null;
-            var unpaidInvoiceId = (await DokladSdkTestsHelper.CreateDefaultIssuedInvoiceAsync(DokladApi, model)).Id;
-            var defaultPayment = await _client.DefaultAsync(unpaidInvoiceId).AssertResult();
-            defaultPayment.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false, };
+            model.IsEet = false;
+            model.Items =
+            [
+                new IssuedInvoiceItemPostModel
+                {
+                    Amount = 1,
+                    Name = TestConstants.DefaultItemName,
+                    UnitPrice = 100,
+                    PriceType = TestConstants.DefaultPriceType,
+                    VatRateType = TestConstants.DefaultVatRateType,
+                },
+            ];
 
-            // Act
-            var postedPayment = await _client.PostAsync(defaultPayment).AssertResult();
+            var invoice = await invoiceClient.PostAsync(model).AssertResult();
+            try
+            {
+                var defaultPayment = await _client.DefaultAsync(invoice.Id).AssertResult();
+                defaultPayment.ElectronicRecordsOfSales = new ElectronicRecordsOfSalesPostModel { IsEet = false };
 
-            // Assert
-            var retrievedPayment = await _client.Detail(postedPayment.Id).GetAsync().AssertResult();
-            var deleted = await _client.DeleteAsync(retrievedPayment.Id).AssertResult();
-            Assert.That(defaultPayment.InvoiceId, Is.EqualTo(unpaidInvoiceId));
-            Assert.That(postedPayment.InvoiceId, Is.EqualTo(unpaidInvoiceId));
-            Assert.That(retrievedPayment.InvoiceId, Is.EqualTo(unpaidInvoiceId));
-            Assert.That(postedPayment.Id, Is.EqualTo(retrievedPayment.Id));
-            Assert.That(deleted, Is.True);
+                // Act
+                var postedPayment = await _client.PostAsync(defaultPayment).AssertResult();
+                var retrievedPayment = await _client.Detail(postedPayment.Id).GetAsync().AssertResult();
+                var deleted = await _client.DeleteAsync(retrievedPayment.Id).AssertResult();
 
-            // TearDown
-            await DokladApi.IssuedInvoiceClient.DeleteAsync(unpaidInvoiceId);
+                // Assert
+                Assert.That(defaultPayment.InvoiceId, Is.EqualTo(invoice.Id));
+                Assert.That(postedPayment.InvoiceId, Is.EqualTo(invoice.Id));
+                Assert.That(retrievedPayment.InvoiceId, Is.EqualTo(invoice.Id));
+                Assert.That(postedPayment.Id, Is.EqualTo(retrievedPayment.Id));
+                Assert.That(deleted, Is.True);
+            }
+            finally
+            {
+                Assert.That(await invoiceClient.DeleteAsync(invoice.Id).AssertResult(), Is.True);
+            }
         }
 
         [Test]

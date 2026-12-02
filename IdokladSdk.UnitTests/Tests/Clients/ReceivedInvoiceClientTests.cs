@@ -9,6 +9,7 @@ using IdokladSdk.Authentication;
 using IdokladSdk.Enums;
 using IdokladSdk.Models.ReceivedInvoice;
 using IdokladSdk.Serialization;
+using IdokladSdk.Validation;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NSubstitute;
@@ -66,8 +67,11 @@ namespace IdokladSdk.UnitTests.Tests.Clients
             var client = CreateApi(httpClient).ReceivedInvoiceClient;
 
             await client.DefaultAsync();
-            await client.DefaultAsync(42);
+            var inboxDefault = await client.DefaultAsync(42);
             await client.DefaultAsync(42, ReceivedDocumentType.ReceivedDebitNote);
+
+            Assert.That(inboxDefault.Data.IsDocumentTypeLocked, Is.Null);
+            Assert.That(inboxDefault.Data.EmbeddedAttachments, Is.Null);
 
             Assert.That(handler.Requests[0].Uri.Query, Is.Empty);
             Assert.That(handler.Requests[1].Uri.Query, Is.EqualTo("?inboxId=42"));
@@ -75,6 +79,81 @@ namespace IdokladSdk.UnitTests.Tests.Clients
             Assert.That(handler.Requests[2].Uri.Query, Does.Contain("documentType=14"));
             var body = JObject.FromObject(new ReceivedInvoicePostModel());
             Assert.That(body["DocumentType"].Type, Is.EqualTo(JTokenType.Null));
+        }
+
+        [Test]
+        public async Task PostInboxDefault_PreservesImportFieldsAndOmitsResponseMetadata()
+        {
+            const string defaults = @"{
+                ""InboxId"":42,""DocumentType"":15,""CorrectedDocumentNumber"":""original-123"",
+                ""CurrencyId"":1,""DateOfIssue"":""2026-11-18T00:00:00Z"",""DateOfMaturity"":""1753-01-01T00:00:00Z"",
+                ""DateOfReceiving"":""2026-11-18T00:00:00Z"",""Description"":""Received tax document"",
+                ""PartnerId"":0,""PaymentOptionId"":0,""Iban"":null,""PartnerAddress"":{""Iban"":""SK0000000000000000000000""},
+                ""Items"":[{""Name"":""Item"",""Amount"":3.125,""UnitPrice"":33.3333}],
+                ""IsEInvoice"":true,""EInvoiceChannel"":3,""IsDocumentTypeLocked"":true,
+                ""EmbeddedAttachments"":[{""DocumentReferenceId"":""ref"",""OccurrenceIndex"":1,
+                    ""FileName"":""source.pdf"",""MimeCode"":""application/pdf"",""IsReadOnly"":true}]
+            }";
+            using var handler = new RecordingHandler(request => request.Method == HttpMethod.Get ? defaults : "{\"Id\":43,\"DocumentType\":15}");
+            using var httpClient = new HttpClient(handler);
+            var client = CreateApi(httpClient).ReceivedInvoiceClient;
+
+            var model = (await client.DefaultAsync(42)).Data;
+            Assert.That(model.IsDocumentTypeLocked, Is.True);
+            var attachment = model.EmbeddedAttachments.Single();
+            Assert.That(attachment.DocumentReferenceId, Is.EqualTo("ref"));
+            Assert.That(attachment.OccurrenceIndex, Is.EqualTo(1));
+            Assert.That(attachment.FileName, Is.EqualTo("source.pdf"));
+            Assert.That(attachment.MimeCode, Is.EqualTo("application/pdf"));
+            Assert.That(attachment.IsReadOnly, Is.True);
+
+            var created = await client.PostAsync(model);
+
+            Assert.That(created.Data.Id, Is.EqualTo(43));
+            var body = JObject.Parse(handler.Requests[1].Body);
+            Assert.That(body["InboxId"].Value<int>(), Is.EqualTo(42));
+            Assert.That(body["DocumentType"].Value<int>(), Is.EqualTo(15));
+            Assert.That(body["CorrectedDocumentNumber"].Value<string>(), Is.EqualTo("original-123"));
+            Assert.That(body["PartnerId"].Value<int>(), Is.Zero);
+            Assert.That(body["PaymentOptionId"].Value<int>(), Is.Zero);
+            Assert.That(body["DateOfMaturity"].Value<DateTime>().Date, Is.EqualTo(new DateTime(1753, 1, 1)));
+            Assert.That(body["Iban"].Type, Is.EqualTo(JTokenType.Null));
+            Assert.That(body["Items"][0]["Amount"].Value<decimal>(), Is.EqualTo(3.125m));
+            Assert.That(body["Items"][0]["UnitPrice"].Value<decimal>(), Is.EqualTo(33.3333m));
+            foreach (var name in new[] { "IsDocumentTypeLocked", "EmbeddedAttachments", "IsEInvoice", "EInvoiceChannel", "VatRegime", "PartnerAddress" })
+            {
+                Assert.That(body.Property(name), Is.Null, name);
+            }
+        }
+
+        [TestCase(false, false, false, false)]
+        [TestCase(true, false, true, true)]
+        [TestCase(false, true, false, true)]
+        public void PostValidation_HandlesInboxAndTaxDocumentDefaults(bool fromInbox, bool isTaxDocument, bool acceptsMissingPartner, bool acceptsMissingPayment)
+        {
+            var model = new ReceivedInvoicePostModel
+            {
+                InboxId = fromInbox ? 42 : (int?)null,
+                DocumentType = isTaxDocument ? ReceivedDocumentType.ReceivedTaxDocument : (ReceivedDocumentType?)null,
+                DateOfIssue = new DateTime(2026, 11, 18, 0, 0, 0, DateTimeKind.Utc),
+                DateOfMaturity = new DateTime(1753, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            };
+
+            var invalid = new ModelValidator().Validate(model).InvalidProperties;
+            Assert.That(model.Validate().InvalidProperties.Keys, Is.EquivalentTo(invalid.Keys));
+
+            Assert.That(invalid.ContainsKey(nameof(model.PartnerId)), Is.EqualTo(!acceptsMissingPartner));
+            Assert.That(invalid.ContainsKey(nameof(model.PaymentOptionId)), Is.EqualTo(!acceptsMissingPayment));
+            Assert.That(invalid.ContainsKey(nameof(model.DateOfMaturity)), Is.EqualTo(!fromInbox && !isTaxDocument));
+
+            model.DateOfMaturity = model.DateOfMaturity.AddDays(-1);
+            model.PartnerId = -1;
+            model.PaymentOptionId = -1;
+
+            var invalidWithNegativeValues = model.Validate().InvalidProperties.Keys;
+            Assert.That(invalidWithNegativeValues, Does.Contain(nameof(model.DateOfMaturity)));
+            Assert.That(invalidWithNegativeValues, Does.Contain(nameof(model.PartnerId)));
+            Assert.That(invalidWithNegativeValues, Does.Contain(nameof(model.PaymentOptionId)));
         }
 
         [Test]

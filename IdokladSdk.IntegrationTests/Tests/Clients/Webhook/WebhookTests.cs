@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using IdokladSdk.Clients;
@@ -26,10 +27,9 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.Webhook
         [OneTimeTearDown]
         public async Task OneTimeTearDown()
         {
-            var data = await Client.List().GetAsync().AssertResult();
-            foreach (var item in data.Items)
+            if (_newWebhookId > 0)
             {
-                await Client.DeleteAsync(item.Id).AssertResult();
+                await Client.DeleteAsync(_newWebhookId).AssertResult();
             }
         }
 
@@ -38,11 +38,33 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.Webhook
         public async Task PostAsync_SuccessfullyPosted()
         {
             // Arrange
+            var publicId = new Guid("8747EE0F-652A-4735-9A48-1837EF992BA0");
+            var registeredActions = new HashSet<WebhookActionType>();
+            var pageNumber = 1;
+            var page = await Client.List().Page(pageNumber).GetAsync().AssertResult();
+            while (true)
+            {
+                registeredActions.UnionWith(page.Items
+                    .Where(w => w.PublicId == publicId && w.EntityType == WebhookEntityType.Contact)
+                    .Select(w => w.ActionType));
+                if (pageNumber >= page.TotalPages)
+                {
+                    break;
+                }
+
+                pageNumber++;
+                page = await Client.List().Page(pageNumber).GetAsync().AssertResult();
+            }
+
+            var availableActions = new[] { WebhookActionType.Insert, WebhookActionType.Update, WebhookActionType.Delete }
+                .Where(action => !registeredActions.Contains(action))
+                .ToArray();
+            Assert.That(availableActions, Is.Not.Empty, "The test webhook needs an unused Contact action.");
             var model = new AgendaWebhookSettingsPostModel
             {
-                ActionType = WebhookActionType.Insert,
+                ActionType = availableActions[0],
                 EntityType = WebhookEntityType.Contact,
-                PublicId = new Guid("8747EE0F-652A-4735-9A48-1837EF992BA0")
+                PublicId = publicId
             };
 
             // Act
@@ -72,12 +94,11 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.Webhook
         public async Task GetList_ReturnsWebhookList()
         {
             // Act
-            var data = await Client.List().GetAsync().AssertResult();
+            var data = await Client.List().Filter(w => w.Id.IsEqual(_newWebhookId)).GetAsync().AssertResult();
 
             // Assert
             Assert.That(data, Is.Not.Null);
-            Assert.That(data.Items.Count(), Is.GreaterThan(0));
-            Assert.That(data.Items.ElementAt(0).Id, Is.EqualTo(_newWebhookId));
+            Assert.That(data.Items.Select(w => w.Id), Is.EqualTo(new[] { _newWebhookId }));
         }
 
         [Test]
@@ -86,6 +107,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.Webhook
         {
             // Act
             var data = await Client.DeleteAsync(_newWebhookId).AssertResult();
+            _newWebhookId = 0;
 
             // Assert
             Assert.That(data, Is.True);

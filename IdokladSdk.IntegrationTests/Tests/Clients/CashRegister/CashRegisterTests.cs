@@ -56,7 +56,24 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashRegister
         [Order(3)]
         public async Task UpdateAsync_SuccessfullyUpdated()
         {
-            var model = CreatePatchModel();
+            var currencies = await DokladApi.CurrencyClient.List().PageSize(200).GetAsync().AssertResult();
+            var currencyId = 0;
+            foreach (var currency in currencies.Items.Where(c => c.Id != 1))
+            {
+                var registers = await _cashRegisterClient.List()
+                    .Filter(c => c.CurrencyId.IsEqual(currency.Id))
+                    .PageSize(1)
+                    .GetAsync()
+                    .AssertResult();
+                if (registers.TotalItems == 0)
+                {
+                    currencyId = currency.Id;
+                    break;
+                }
+            }
+
+            Assert.That(currencyId, Is.Positive, "The test agenda needs an unused currency for the cash register.");
+            var model = CreatePatchModel(currencyId);
 
             // Act
             var data = await _cashRegisterClient.UpdateAsync(model).AssertResult();
@@ -70,7 +87,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashRegister
         public async Task ListAsync_SuccessfullyGetList()
         {
             // Act
-            var data = await _cashRegisterClient.List().GetAsync().AssertResult();
+            var data = await _cashRegisterClient.List().Filter(c => c.Id.IsEqual(_newCashRegisterId)).GetAsync().AssertResult();
 
             // Assert
             Assert.That(data.TotalItems, Is.GreaterThan(0));
@@ -109,11 +126,11 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CashRegister
             Assert.That(getModel.Name, Is.EqualTo(postModel.Name));
         }
 
-        private CashRegisterPatchModel CreatePatchModel()
+        private CashRegisterPatchModel CreatePatchModel(int currencyId)
         {
             return new CashRegisterPatchModel()
             {
-                CurrencyId = 2,
+                CurrencyId = currencyId,
                 DateInitialState = null,
                 Id = _newCashRegisterId,
                 InitialState = null,

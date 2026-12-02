@@ -12,10 +12,13 @@ namespace IdokladSdk.Models.ReceivedInvoice
         /// </summary>
     public class ReceivedInvoicePostModel : ValidatableModel
     {
-        /// <summary>Gets or sets the received document type. When omitted, the API creates a received invoice.</summary>
+        /// <summary>
+        /// Gets or sets the received document type. If omitted when creating a regular document, the API uses received invoice (5).
+        /// When importing an e-invoice from the Peppol Inbox, the API determines the type from the XML.
+        /// </summary>
         public ReceivedDocumentType? DocumentType { get; set; }
 
-        /// <summary>Gets or sets the number of the document corrected by a received credit or debit note.</summary>
+        /// <summary>Gets or sets the reference to the original document for a credit note, debit note or imported tax document.</summary>
         [StringLength(20)]
         public string CorrectedDocumentNumber { get; set; }
 
@@ -49,7 +52,7 @@ namespace IdokladSdk.Models.ReceivedInvoice
         /// </summary>
         [Required]
         [DateGreaterOrEqualThan(Constants.DefaultDateTimeString)]
-        [DateGreaterThanOrEqualThanAnotherDate(nameof(DateOfIssue))]
+        [ReceivedInvoiceMaturityDate]
         public DateTime DateOfMaturity { get; set; }
 
         /// <summary>
@@ -104,7 +107,7 @@ namespace IdokladSdk.Models.ReceivedInvoice
         public string Iban { get; set; }
 
         /// <summary>
-        /// Gets or sets Inbox id.
+        /// Gets or sets the Inbox ID. The API resolves the source and applies the corresponding validation rules.
         /// </summary>
         public int? InboxId { get; set; }
 
@@ -138,13 +141,13 @@ namespace IdokladSdk.Models.ReceivedInvoice
         /// <summary>
         /// Gets or sets partner contact id.
         /// </summary>
-        [RequiredNonDefault]
+        [ReceivedInvoiceRequiredId]
         public int PartnerId { get; set; }
 
         /// <summary>
         /// Gets or sets payment option id.
         /// </summary>
-        [RequiredNonDefault]
+        [ReceivedInvoiceRequiredId(AllowZeroForTaxDocument = true)]
         public int PaymentOptionId { get; set; }
 
         /// <summary>

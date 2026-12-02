@@ -37,9 +37,11 @@ namespace IdokladSdk.IntegrationTests.Core.Tags
         [TearDown]
         public async Task TearDown()
         {
-            var tasks = _entityIdsToDelete.Select(DeleteAsync);
-
-            await Task.WhenAll(tasks);
+            foreach (var id in _entityIdsToDelete)
+            {
+                TestContext.Out.WriteLine($"{TestContext.CurrentContext.Test.FullName}: deleting {typeof(TGetModel).Name} {id}");
+                Assert.That(await DeleteAsync(id).AssertResult(), Is.True);
+            }
         }
 
         [Test]
@@ -56,10 +58,14 @@ namespace IdokladSdk.IntegrationTests.Core.Tags
         public async Task Patch_DuplicateTagIds_FailsAsync()
         {
             // Arrange
-            var patchModel = new TPatchModel { Id = EntityWithTags1Id };
+            var postModel = await DefaultAsync().AssertResult();
+            SetRequiredProperties(postModel);
+            var id = await PostAndMarkForDeleteAsync(postModel);
+            var patchModel = new TPatchModel { Id = id };
             SetTags(patchModel, new List<int> { Tag1Id, Tag1Id });
 
             // Act
+            TestContext.Out.WriteLine($"{TestContext.CurrentContext.Test.FullName}: updating {typeof(TGetModel).Name} {id}");
             var result = await UpdateAsync(patchModel);
 
             // Assert
