@@ -31,5 +31,11 @@ namespace IdokladSdk.Requests.DocumentPayment.Sales.Filter
 
         /// <inheritdoc cref="SalesDocumentPaymentListGetModel.PaidDocument"/>
         public ContainArrayFilterItem DocumentId { get; set; } = new ContainArrayFilterItem("DocumentId");
+
+        /// <inheritdoc cref="SalesDocumentPaymentListGetModel.EetStatus"/>
+        public FilterItem<EetStatus> EetStatus { get; set; } = new FilterItem<EetStatus>(nameof(SalesDocumentPaymentListGetModel.EetStatus));
+
+        /// <inheritdoc cref="SalesDocumentPaymentListGetModel.IsEet"/>
+        public FilterItem<bool> IsEet { get; set; } = new FilterItem<bool>(nameof(SalesDocumentPaymentListGetModel.IsEet));
     }
 }

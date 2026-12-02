@@ -6,7 +6,7 @@ namespace IdokladSdk.Models.Payment.DocumentPayments.Sales.Detail
     /// <summary>
     /// SalesDocumentPaymentForSalesReceiptGetModel.
     /// </summary>
-    public class SalesDocumentPaymentForSalesReceiptGetModel : PaymentBaseGetModel
+    public class SalesDocumentPaymentForSalesReceiptGetModel : SalesDocumentPaymentBaseGetModel
     {
         /// <summary>
         /// Gets or sets currency.
