@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using IdokladSdk.Clients;
 using IdokladSdk.IntegrationTests.Core.Extensions;
+using IdokladSdk.IntegrationTests.Core.Helpers;
 using IdokladSdk.IntegrationTests.Core.Tags;
 using IdokladSdk.Models.ProformaInvoice;
 using IdokladSdk.Requests.Core.Modifiers.Expand.Structure;
@@ -25,11 +26,30 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.ProformaInvoice
         [Test]
         public async Task Account_ProformaWithTags_CopiesTagsAsync()
         {
-            // Act
-            var result = await Client.GetInvoiceForAccountAsync(EntityWithTags1Id).AssertResult();
+            // Arrange
+            var model = await Client.DefaultAsync().AssertResult();
+            SetRequiredProperties(model);
+            var item = model.Items.First();
+            item.UnitPrice = 100;
+            item.Amount = 1;
+            model.PaymentOptionId = TestConstants.DefaultPaymentOptionId;
+            model.DateOfPayment = model.DateOfIssue;
+            model.IsEet = false;
+            model.Tags = new List<int> { Tag1Id, Tag2Id };
 
-            // Assert
-            AssertHasTagIds(result.Tags, new List<int> { Tag1Id, Tag2Id });
+            var proforma = await Client.PostAsync(model).AssertResult();
+            try
+            {
+                // Act
+                var result = await Client.GetInvoiceForAccountAsync(proforma.Id).AssertResult();
+
+                // Assert
+                AssertHasTagIds(result.Tags, new List<int> { Tag1Id, Tag2Id });
+            }
+            finally
+            {
+                Assert.That(await Client.DeleteAsync(proforma.Id).AssertResult(), Is.True);
+            }
         }
 
         [Test]

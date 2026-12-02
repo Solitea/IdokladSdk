@@ -184,11 +184,13 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.DocumentPayment
             // Act
             var data = await DocumentPaymentClient.Purchases
                 .List()
+                .PageSize(1)
                 .GetAsync()
                 .AssertResult();
 
             // Assert
-            Assert.That(data.Items, Is.Not.Null);
+            Assert.That(data.Items, Has.Count.EqualTo(1));
+            Assert.That(data.Items.Single().Id, Is.Positive);
             Assert.That(data.TotalItems, Is.GreaterThan(0));
             Assert.That(data.TotalPages, Is.GreaterThan(0));
         }
