@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using IdokladSdk.Clients;
@@ -93,11 +94,12 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.BankStatement
         public async Task PairAsync_SuccessfullyPairWithInvoice()
         {
             // Arrange
-            var invoice = await CreateInvoiceAsync();
+            var variableSymbol = Random.Shared.NextInt64(1_000_000_000, 10_000_000_000).ToString(CultureInfo.InvariantCulture);
+            var invoice = await CreateInvoiceAsync(variableSymbol);
             _invoiceId = invoice.Id;
             var model = new BankStatementPairingPostModel
             {
-                Amount = 150,
+                Amount = invoice.Prices.TotalWithVat,
                 AccountNumber = "2102290124",
                 BankCode = "2700",
                 PartnerAccountNumber = invoice.PartnerAddress.AccountNumber,
@@ -110,10 +112,10 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.BankStatement
 
             // Act
             var data = await _bankStatementClient.PairAsync(model).AssertResult();
-            _bankStatementId = data.CreatedBankStatement.Id;
+            _bankStatementId = data.CreatedBankStatement?.Id ?? 0;
 
             // Assert
-            Assert.That(data.WasPaired, Is.True);
+            Assert.That(data.WasPaired, Is.True, data.Message);
             Assert.That(data.PairedInvoiceId, Is.EqualTo(invoice.Id));
             var item = data.CreatedBankStatement.Items.First();
             Assert.That(data.CreatedBankStatement.VariableSymbol, Is.EqualTo(invoice.VariableSymbol));
@@ -130,6 +132,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.BankStatement
 
             // Assert
             Assert.That(data, Is.True);
+            _bankStatementId = 0;
         }
 
         [Test]
@@ -232,28 +235,46 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.BankStatement
         {
             // Arrange
             var issuedInvoice = await CreateInvoiceAsync();
-            _invoiceId = issuedInvoice.Id;
-            var defaultBankStatement = await _bankStatementClient.DefaultAsync(PairedDocumentType.IssuedInvoice, _invoiceId).AssertResult();
-            var postedBankStatement = await _bankStatementClient.PostAsync(defaultBankStatement).AssertResult();
-            Assert.That(postedBankStatement.PairedDocument, Is.Not.Null);
-            _bankStatementId = postedBankStatement.Id;
-            var bankStatementPatchModel = new BankStatementPatchModel { Id = _bankStatementId, PairedDocument = new PairedDocumentPatchModel { DocumentId = null, DocumentType = null }, };
+            var bankStatementId = 0;
+            try
+            {
+                var defaultBankStatement = await _bankStatementClient.DefaultAsync(PairedDocumentType.IssuedInvoice, issuedInvoice.Id).AssertResult();
+                var postedBankStatement = await _bankStatementClient.PostAsync(defaultBankStatement).AssertResult();
+                bankStatementId = postedBankStatement.Id;
+                Assert.That(postedBankStatement.PairedDocument, Is.Not.Null);
+                var bankStatementPatchModel = new BankStatementPatchModel { Id = bankStatementId, PairedDocument = new PairedDocumentPatchModel { DocumentId = null, DocumentType = null }, };
 
-            // Act
-            var patchResult = await _bankStatementClient.UpdateAsync(bankStatementPatchModel).AssertResult();
+                // Act
+                var patchResult = await _bankStatementClient.UpdateAsync(bankStatementPatchModel).AssertResult();
 
-            // Assert
-            Assert.That(patchResult.PairedDocument, Is.Null);
+                // Assert
+                Assert.That(patchResult.PairedDocument, Is.Null);
+            }
+            finally
+            {
+                if (bankStatementId > 0)
+                {
+                    await _bankStatementClient.DeleteAsync(bankStatementId).AssertResult();
+                }
+
+                await _issuedInvoiceClient.DeleteAsync(issuedInvoice.Id).AssertResult();
+            }
         }
 
         [OneTimeTearDown]
         public async Task OneTimeTearDown()
         {
-            var result = await _issuedInvoiceClient.DeleteAsync(_invoiceId).AssertResult();
-            Assert.That(result, Is.True, "Invoice not deleted");
+            if (_bankStatementId > 0)
+            {
+                var statementDeleted = await _bankStatementClient.DeleteAsync(_bankStatementId).AssertResult();
+                Assert.That(statementDeleted, Is.True);
+            }
 
-            var deleteResult = await _bankStatementClient.DeleteAsync(_bankStatementId).AssertResult();
-            Assert.That(deleteResult, Is.True);
+            if (_invoiceId > 0)
+            {
+                var invoiceDeleted = await _issuedInvoiceClient.DeleteAsync(_invoiceId).AssertResult();
+                Assert.That(invoiceDeleted, Is.True);
+            }
         }
 
         private static List<object> GetDefaultBankStatements()
@@ -266,9 +287,15 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.BankStatement
             };
         }
 
-        private async Task<IssuedInvoiceGetModel> CreateInvoiceAsync()
+        private async Task<IssuedInvoiceGetModel> CreateInvoiceAsync(string variableSymbol = null)
         {
             var defaultInvoice = await _issuedInvoiceClient.DefaultAsync().AssertResult();
+            if (variableSymbol != null)
+            {
+                defaultInvoice.CurrencyId = 1;
+                defaultInvoice.VariableSymbol = variableSymbol;
+            }
+
             defaultInvoice.PartnerId = PartnerId;
             defaultInvoice.Description = "Invoice for pair";
             defaultInvoice.Items.Clear();
