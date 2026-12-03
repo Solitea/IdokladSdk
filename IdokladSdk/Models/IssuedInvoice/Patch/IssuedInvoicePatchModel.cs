@@ -98,9 +98,15 @@ namespace IdokladSdk.Models.IssuedInvoice
         public int Id { get; set; }
 
         /// <summary>
-        /// Gets or sets flag indicating whether the document is registered in EET.
+        /// Gets or sets whether to register the automatically created payment in EET.
+        /// Requires a payment date and an eligible payment option.
         /// </summary>
         public bool? IsEet { get; set; }
+
+        /// <summary>
+        /// Gets or sets the POS equipment ID for the automatically created payment.
+        /// </summary>
+        public int? SalesPosEquipmentId { get; set; }
 
         /// <summary>
         /// Gets or sets flag indicating whether the document is subject to income tax.
