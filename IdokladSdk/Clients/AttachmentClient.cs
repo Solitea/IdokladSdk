@@ -28,10 +28,10 @@ namespace IdokladSdk.Clients
         public override string ResourceUrl { get; } = "/Attachments/";
 
         /// <summary>
-        /// Gets attachment.
+        /// Gets attachment content. Embedded files are extracted from the source XML on demand. For external attachments, use ExternalUri from metadata; downloading them returns an API error.
         /// </summary>
         /// <param name="attachmentId">Id of an attachment.</param>
-        /// <param name="compressed"><c>true</c> if the attachment should be compressed, otherwise <c>false</c>.</param>
+        /// <param name="compressed"><c>true</c> if the attachment should be compressed, otherwise <c>false</c>. Embedded e-invoice files are returned uncompressed.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns><see cref="ApiResult{TData}"/> instance containing attachment.</returns>
         public Task<ApiResult<AttachmentGetModel>> GetAsync(int attachmentId, bool compressed = false, CancellationToken cancellationToken = default)
@@ -68,6 +68,18 @@ namespace IdokladSdk.Clients
         }
 
         /// <summary>
+        /// Gets metadata for all document attachments, including embedded and external attachments, without downloading file content.
+        /// </summary>
+        /// <param name="documentId">Id of a document.</param>
+        /// <param name="documentType">Type of a document.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>Attachment metadata. Download embedded files individually with GetAsync, or open ExternalUri for external attachments.</returns>
+        public Task<ApiResult<List<DocumentAttachmentInfo>>> GetMetadataAsync(int documentId, AttachmentDocumentType documentType, CancellationToken cancellationToken = default)
+        {
+            return GetAsync<List<DocumentAttachmentInfo>>($"{ResourceUrl}Metadata/{documentId}/{documentType}", null, cancellationToken);
+        }
+
+        /// <summary>
         /// Gets document's attachments.
         /// </summary>
         /// <param name="documentId">Id of a document.</param>
@@ -82,7 +94,7 @@ namespace IdokladSdk.Clients
         }
 
         /// <summary>
-        /// Uploads attachment to document. Maximum attachment count is five.
+        /// Uploads attachment to document. Embedded and external references do not consume the five-attachment limit; the source XML does.
         /// </summary>
         /// <param name="model">File to upload.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
