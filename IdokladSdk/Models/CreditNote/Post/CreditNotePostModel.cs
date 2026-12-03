@@ -141,7 +141,7 @@ namespace IdokladSdk.Models.CreditNote
         public string Iban { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the document is registered in EET.
+        /// Gets or sets a value indicating whether to register the automatically created payment in EET.
         /// </summary>
         [Required]
         public bool IsEet { get; set; }

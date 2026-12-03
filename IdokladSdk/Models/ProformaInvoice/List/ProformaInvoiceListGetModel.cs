@@ -114,7 +114,7 @@ namespace IdokladSdk.Models.ProformaInvoice
         public int Id { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether flag indicating whether the document is registered in EET.
+        /// Gets or sets a value indicating whether at least one payment is subject to EET.
         /// </summary>
         public bool IsEet { get; set; }
 
