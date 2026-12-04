@@ -197,7 +197,7 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.Tag
             await PostAndMarkForDeleteAsync(tagPostModel);
             tagPostModel = new TagPostModel
             {
-                Name = Tag2Color,
+                Name = Tag2Name,
                 Color = Tag2Color
             };
             var id = await PostAndMarkForDeleteAsync(tagPostModel);

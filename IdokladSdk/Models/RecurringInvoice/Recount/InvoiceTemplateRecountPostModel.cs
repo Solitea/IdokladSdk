@@ -12,6 +12,12 @@ namespace IdokladSdk.Models.RecurringInvoice
     public class InvoiceTemplateRecountPostModel : ValidatableModel
     {
         /// <summary>
+        /// Gets or sets a value indicating whether this is an electronic invoice.
+        /// Unit prices are not rounded according to agenda settings during recount.
+        /// </summary>
+        public bool IsEInvoice { get; set; }
+
+        /// <summary>
         /// Gets or sets currency Id.
         /// </summary>
         [RequiredNonDefault]

@@ -6,6 +6,8 @@ using IdokladSdk.Models.EDocument;
 using IdokladSdk.Models.IssuedInvoice;
 using IdokladSdk.Models.IssuedTaxDocument.Get;
 using IdokladSdk.Models.IssuedTaxDocument.Post;
+using IdokladSdk.Models.ReceivedInvoice;
+using IdokladSdk.Models.RecurringInvoice;
 using IdokladSdk.Requests.Core.Modifiers.Filters.Common;
 using IdokladSdk.Requests.CreditNote.Filter;
 using IdokladSdk.Requests.IssuedInvoice.Filter;
@@ -119,6 +121,27 @@ namespace IdokladSdk.UnitTests.Tests.Serialization
             model.IsEInvoice = true;
             var explicitlyEnabled = JObject.Parse(JsonConvert.SerializeObject(model, new PatchRequestJsonSerializerSettings()));
             Assert.That(explicitlyEnabled["IsEInvoice"].Value<bool>(), Is.True);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RecountModels_SerializeIsEInvoiceForAllSupportedDocumentTypes(bool isEInvoice)
+        {
+            var models = new object[]
+            {
+                new IssuedInvoiceRecountPostModel { IsEInvoice = isEInvoice },
+                new CreditNoteRecountPostModel { IsEInvoice = isEInvoice },
+                new ReceivedInvoiceRecountPostModel { IsEInvoice = isEInvoice },
+                new InvoiceTemplateRecountPostModel { IsEInvoice = isEInvoice }
+            };
+
+            foreach (var model in models)
+            {
+                var body = JObject.Parse(JsonConvert.SerializeObject(model, new CommonJsonSerializerSettings()));
+
+                Assert.That(body["IsEInvoice"]?.Type, Is.EqualTo(JTokenType.Boolean), model.GetType().Name);
+                Assert.That(body["IsEInvoice"].Value<bool>(), Is.EqualTo(isEInvoice), model.GetType().Name);
+            }
         }
 
         [Test]
