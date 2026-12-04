@@ -1,7 +1,7 @@
 namespace IdokladSdk.Models.Attachment
 {
     /// <summary>
-    /// Metadata of an attachment embedded in the source XML.
+    /// Metadata of an embedded or external attachment from the source XML.
     /// </summary>
     public class EmbeddedAttachmentModel
     {
@@ -24,6 +24,11 @@ namespace IdokladSdk.Models.Attachment
         /// Gets or sets the MIME type from the XML.
         /// </summary>
         public string MimeCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the external attachment URL, or null for an embedded attachment.
+        /// </summary>
+        public string ExternalUri { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the attachment is read-only.
