@@ -3,7 +3,7 @@ namespace IdokladSdk.Enums
     /// <summary>
     /// Channel used to deliver an electronic invoice.
     /// </summary>
-    public enum EInvoiceChannel : byte
+    public enum EInvoiceChannel
     {
         /// <summary>No delivery channel.</summary>
         None = 0,

@@ -3,7 +3,7 @@ namespace IdokladSdk.Enums
     /// <summary>
     /// Detailed delivery state of an electronic invoice.
     /// </summary>
-    public enum EInvoiceState : byte
+    public enum EInvoiceState
     {
         /// <summary>State does not apply.</summary>
         NotApplicable = 0,

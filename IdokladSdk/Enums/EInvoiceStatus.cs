@@ -3,7 +3,7 @@ namespace IdokladSdk.Enums
     /// <summary>
     /// Overall delivery status of an electronic invoice.
     /// </summary>
-    public enum EInvoiceStatus : byte
+    public enum EInvoiceStatus
     {
         /// <summary>Default status.</summary>
         Default = 0,
