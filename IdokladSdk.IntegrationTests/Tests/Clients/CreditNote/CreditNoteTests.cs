@@ -239,7 +239,6 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CreditNote
             Assert.That(getModel.DateOfVatClaim?.Date, Is.EqualTo(patchModel.DateOfVatClaim.Value?.Date));
             Assert.That(getModel.Description, Is.EqualTo(patchModel.Description));
             Assert.That(getModel.DiscountPercentage, Is.EqualTo(patchModel.DiscountPercentage));
-            Assert.That(getModel.EetResponsibility, Is.EqualTo(patchModel.EetResponsibility));
             Assert.That(getModel.ExchangeRate, Is.EqualTo(patchModel.ExchangeRate));
             Assert.That(getModel.ExchangeRateAmount, Is.EqualTo(patchModel.ExchangeRateAmount));
             Assert.That(getModel.IsEet, Is.EqualTo(patchModel.IsEet.GetValueOrDefault()));
@@ -490,7 +489,6 @@ namespace IdokladSdk.IntegrationTests.Tests.Clients.CreditNote
                 DeliveryAddressId = DeliveryAddressId2,
                 Description = "other text",
                 DiscountPercentage = 0,
-                EetResponsibility = EetResponsibility.ExternalApplication,
                 ExchangeRate = 10,
                 ExchangeRateAmount = 10,
                 Id = _postedCreditNoteId,
