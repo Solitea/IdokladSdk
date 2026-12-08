@@ -61,5 +61,18 @@ namespace IdokladSdk.Clients
             var resource = $"{ResourceUrl}/{type}/{id}";
             return PostAsync<RegisteredSalePostModel, RegisteredSaleGetModel>(resource, model, cancellationToken);
         }
+
+        /// <summary>
+        /// Retries EET registration for the specified document.
+        /// </summary>
+        /// <param name="type">Type of document.</param>
+        /// <param name="id">Id of document.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The resulting registration state.</returns>
+        public Task<ApiResult<RegisteredSaleState>> RegisterAsync(RegisteredSaleType type, int id, CancellationToken cancellationToken = default)
+        {
+            var resource = $"{ResourceUrl}/{type}/{id}";
+            return PutAsync<RegisteredSaleState>(resource, null, cancellationToken);
+        }
     }
 }

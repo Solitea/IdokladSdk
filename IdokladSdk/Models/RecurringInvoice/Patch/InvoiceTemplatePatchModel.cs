@@ -68,11 +68,6 @@ namespace IdokladSdk.Models.RecurringInvoice
         public bool? IsDocumentInVatOnPay { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the document is registered in EET.
-        /// </summary>
-        public bool? IsEet { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indication whether the recurring invoice is an e-invoice.
         /// </summary>
         public bool? IsEInvoice { get; set; }
