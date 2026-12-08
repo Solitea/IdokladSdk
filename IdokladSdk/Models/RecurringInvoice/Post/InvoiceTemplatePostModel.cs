@@ -65,12 +65,6 @@ namespace IdokladSdk.Models.RecurringInvoice
         public bool IsConstantVariableSymbol { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the document is registered in EET.
-        /// </summary>
-        [Required]
-        public bool IsEet { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether the recurring invoice is an e-invoice.
         /// </summary>
         [Required]
