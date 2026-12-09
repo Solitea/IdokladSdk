@@ -413,15 +413,19 @@
         /// <summary>Electronic invoice sending is not configured.</summary>
         EInvoice_SendingNotConfigured = 185,
 
+        /// <summary>The download of pending documents from the access point could not be checked or started.</summary>
+        EInvoice_PendingDocumentsDownloadFailed = 186,
+
+        /// <summary>The tax identification number is missing from the company details.</summary>
+        EInvoice_CompanyTaxIdentificationNumberRequired = 187,
+
         /// <summary>The document has a dependent corrective document.</summary>
-        CorrectiveDocumentDependency = 186,
+        CorrectiveDocumentDependency = 188,
 
-        /// <summary>The electronic document attachment cannot be deleted.</summary>
-        AttachmentReadOnly = 187,
+        /// <summary>The electronic document attachment cannot be deleted</summary>
+        AttachmentReadOnly = 189,
 
-        /// <summary>
-        /// The document has unsupported document type
-        /// </summary>
-        UnsupportedDocumentType = 188,
+        /// <summary> The document has unsupported document type </summary>
+        UnsupportedDocumentType = 190,
     }
 }
