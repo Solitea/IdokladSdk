@@ -203,6 +203,31 @@ namespace IdokladSdk.UnitTests.Tests.Clients
             Assert.That(result.Data.FileBytes, Is.EqualTo(zipBytes));
         }
 
+        [TestCase(AttachmentDocumentType.ReceivedInvoice)]
+        [TestCase(AttachmentDocumentType.ReceivedCreditNote)]
+        [TestCase(AttachmentDocumentType.ReceivedDebitNote)]
+        [TestCase(AttachmentDocumentType.ReceivedTaxDocument)]
+        [TestCase(AttachmentDocumentType.ReceivedProformaInvoice)]
+        public async Task GetMetadataAsync_ListsAllAttachmentKindsWithoutDownloadingContent(AttachmentDocumentType documentType)
+        {
+            const string response = "{\"IsSuccess\":true,\"Data\":[{\"Id\":1,\"FileName\":\"invoice.xml\"},{\"Id\":2,\"FileName\":\"embedded.pdf\",\"IsEmbedded\":true},{\"Id\":3,\"FileName\":\"external.pdf\",\"ExternalUri\":\"https://example.test/file.pdf\"}]}";
+            using var handler = new RecordingHandler(_ => response);
+            using var httpClient = new HttpClient(handler);
+            var client = new AttachmentClient(CreateContext(httpClient));
+
+            var result = await client.GetMetadataAsync(123, documentType);
+
+            Assert.That(handler.Requests, Has.Count.EqualTo(1));
+            Assert.That(handler.Requests[0].Method, Is.EqualTo("GET"));
+            Assert.That(handler.Requests[0].Path, Is.EqualTo($"/v3/Attachments/Metadata/123/{documentType}"));
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Data, Has.Count.EqualTo(3));
+            Assert.That(result.Data[0].IsEmbedded, Is.Null);
+            Assert.That(result.Data[0].ExternalUri, Is.Null);
+            Assert.That(result.Data[1].IsEmbedded, Is.True);
+            Assert.That(result.Data[2].ExternalUri, Is.EqualTo("https://example.test/file.pdf"));
+        }
+
         private static ApiContext CreateContext(HttpClient httpClient)
         {
             var token = new Tokenizer
