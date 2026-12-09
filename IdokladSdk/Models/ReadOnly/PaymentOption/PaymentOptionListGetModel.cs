@@ -1,4 +1,5 @@
 ﻿using System;
+using IdokladSdk.Enums;
 
 namespace IdokladSdk.Models.ReadOnly.PaymentOption
 {
@@ -17,8 +18,18 @@ namespace IdokladSdk.Models.ReadOnly.PaymentOption
         /// </summary>
         public DateTime DateLastChange { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EET mode.
+        /// </summary>
+        public EetMode EetMode { get; set; }
+
         /// <inheritdoc/>
         public int Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether payments are created automatically.
+        /// </summary>
+        public bool IsAutoPayment { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether payment option is default.

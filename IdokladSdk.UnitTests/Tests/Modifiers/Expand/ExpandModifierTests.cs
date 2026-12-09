@@ -1,4 +1,5 @@
 ﻿using IdokladSdk.Requests.Core.Modifiers.Expand.Common;
+using IdokladSdk.Requests.Core.Modifiers.Expand.Structure;
 using IdokladSdk.UnitTests.Tests.Modifiers.Model;
 using NUnit.Framework;
 
@@ -6,6 +7,21 @@ namespace IdokladSdk.UnitTests.Tests.Modifiers.Expand
 {
     public class ExpandModifierTests
     {
+        [Test]
+        public void ExpandModifier_ProformaPayment_IncludesStatementAndTaxDocumentItems()
+        {
+            var modifier = new ExpandModifier<SalesDocumentPaymentForProformaInvoiceExpand>();
+            modifier.Include(
+                expand => expand.BankStatement.ConstantSymbol,
+                expand => expand.BankStatement.Currency,
+                expand => expand.BankStatement.Items.VatCode,
+                expand => expand.IssuedTaxDocument.Items.VatCode);
+
+            Assert.That(
+                modifier.GetQueryParameters()["include"],
+                Is.EqualTo("BankStatement(ConstantSymbol,Currency,Items(VatCode)),IssuedTaxDocument(Items(VatCode))"));
+        }
+
         [Test]
         public void ExpandModifier_WithoutExpand_ReturnsNull()
         {

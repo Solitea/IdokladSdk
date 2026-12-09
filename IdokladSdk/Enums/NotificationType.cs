@@ -1,4 +1,6 @@
-﻿namespace IdokladSdk.Enums
+﻿using System;
+
+namespace IdokladSdk.Enums
 {
     /// <summary>
     /// NotificationType.
@@ -46,18 +48,31 @@
         RemindedInvoice = 10,
 
         /// <summary>
+        /// Gets notifications about application news.
+        /// </summary>
+        NewsInApplication = 11,
+
+        /// <summary>
+        /// Gets notifications about offline payments.
+        /// </summary>
+        OfflinePayment = 12,
+
+        /// <summary>
         /// Referral points expiration
         /// </summary>
+        [Obsolete("The API no longer returns this notification type.")]
         ReferralExpiredSoon = 13,
 
         /// <summary>
         /// Discount code expiration
         /// </summary>
+        [Obsolete("The API no longer returns this notification type.")]
         ReferralPromoCodeExpiredSoon = 14,
 
         /// <summary>
         /// Points has been added to your reward program
         /// </summary>
+        [Obsolete("The API no longer returns this notification type.")]
         ReferralPointsManual = 15,
 
         /// <summary>
@@ -76,6 +91,11 @@
         EetUnregisteredSales = 18,
 
         /// <summary>
+        /// Custom message.
+        /// </summary>
+        CustomMessage = 19,
+
+        /// <summary>
         /// Non accounted payment of proforma invoice
         /// </summary>
         ProformaPaymentNotAccounted = 20,
@@ -88,6 +108,16 @@
         /// <summary>
         /// Inbox attachment created from mail
         /// </summary>
-        InboxMailAttachmentCreated = 22
+        InboxMailAttachmentCreated = 22,
+
+        /// <summary>
+        /// Expired transactions.
+        /// </summary>
+        ExpiredTransactions = 23,
+
+        /// <summary>
+        /// New comment on a sales order.
+        /// </summary>
+        SalesOrderNewComment = 24
     }
 }

@@ -18,6 +18,11 @@ namespace IdokladSdk.Requests.Core.Modifiers.Expand.Structure
         public CurrencyExpand Currency { get; set; }
 
         /// <summary>
+        /// Gets or sets the tax document items.
+        /// </summary>
+        public VatCodeItemExpand Items { get; set; }
+
+        /// <summary>
         /// Gets or sets Partner.
         /// </summary>
         public ContactExpand Partner { get; set; }

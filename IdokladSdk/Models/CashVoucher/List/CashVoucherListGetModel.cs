@@ -148,7 +148,7 @@ namespace IdokladSdk.Models.CashVoucher
         /// <summary>
         /// Gets or sets all recounted prices.
         /// </summary>
-        public Prices Prices { get; set; }
+        public CashVoucherPrices Prices { get; set; }
 
         /// <summary>
         /// Gets or sets registered sale.

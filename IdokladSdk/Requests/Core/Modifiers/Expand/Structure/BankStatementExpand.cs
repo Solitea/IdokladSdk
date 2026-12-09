@@ -18,6 +18,21 @@ namespace IdokladSdk.Requests.Core.Modifiers.Expand.Structure
         public BankAccountExpand BankAccount { get; set; }
 
         /// <summary>
+        /// Gets or sets the constant symbol.
+        /// </summary>
+        public ConstantSymbolExpand ConstantSymbol { get; set; }
+
+        /// <summary>
+        /// Gets or sets the currency.
+        /// </summary>
+        public CurrencyExpand Currency { get; set; }
+
+        /// <summary>
+        /// Gets or sets the statement items.
+        /// </summary>
+        public VatCodeItemExpand Items { get; set; }
+
+        /// <summary>
         /// Gets or sets partner.
         /// </summary>
         public ContactExpand Partner { get; set; }

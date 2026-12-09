@@ -213,6 +213,11 @@ namespace IdokladSdk.Models.ProformaInvoice
         public int? RecurringInvoiceId { get; set; }
 
         /// <summary>
+        /// Gets or sets the associated sales order ID.
+        /// </summary>
+        public int? SalesOrderId { get; set; }
+
+        /// <summary>
         /// Gets or sets number of sent reminders.
         /// </summary>
         public int ReminderCount { get; set; }
