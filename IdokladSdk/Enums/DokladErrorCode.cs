@@ -21,6 +21,11 @@
         BadFormat = 400,
 
         /// <summary>
+        /// The request is too large.
+        /// </summary>
+        RequestTooLarge = 413,
+
+        /// <summary>
         /// Insufficient rights.
         /// </summary>
         UserRights = 420,
@@ -114,6 +119,11 @@
         /// Cash register deletion failed.
         /// </summary>
         SalesPosEquipmentDependency = 117,
+
+        /// <summary>
+        /// Invalid company identification number (IČ/IČO) format.
+        /// </summary>
+        InvalidIdentificationNumberFormat = 118,
 
         /// <summary>
         /// Error regarding OSS regime. See exception message for more details.
@@ -306,6 +316,16 @@
         Inbox_NotRegistered = 156,
 
         /// <summary>
+        /// Inbox is already enabled.
+        /// </summary>
+        Inbox_AlreadyEnabled = 157,
+
+        /// <summary>
+        /// Inbox is disabled.
+        /// </summary>
+        Inbox_Disabled = 158,
+
+        /// <summary>
         /// Inbox basic mining has not completed yet.
         /// </summary>
         Inbox_BasicMiningNotCompletedYet = 159,
@@ -334,6 +354,11 @@
         /// Inbox AI review credit is not available.
         /// </summary>
         Inbox_NoCredit = 164,
+
+        /// <summary>
+        /// The Expired state cannot be set manually because it is assigned automatically.
+        /// </summary>
+        SalesOrder_ExpiredStateNotAllowed = 166,
 
         /// <summary>
         /// Invalid password

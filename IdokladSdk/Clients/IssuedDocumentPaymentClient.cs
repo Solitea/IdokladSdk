@@ -87,19 +87,28 @@ namespace IdokladSdk.Clients
         /// <summary>
         /// Fully pays document.
         /// </summary>
-        /// <remarks>
-        /// When EET applies, the API looks for registered POS equipment in the invoice currency and prefers the default cash register.
-        /// </remarks>
         /// <param name="invoiceId">Id of invoice.</param>
-        /// <param name="dateOfPayment">Date of payment. For an invoice with EET enabled, the date cannot be in the future.</param>
-        /// <param name="salesPosEquipmentId">Sales pos equipment id.</param>
+        /// <param name="dateOfPayment">Date of payment.</param>
+        /// <param name="salesPosEquipmentId">Sales POS equipment ID.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns><see cref="ApiResult{TData}"/> instance containing <c>true</c> if full pay was successful, otherwise <c>false</c>.</returns>
         public Task<ApiResult<bool>> FullyPayAsync(int invoiceId, DateTime? dateOfPayment = null, int? salesPosEquipmentId = null, CancellationToken cancellationToken = default)
         {
-            var queryParams = GetQueryParamsForFullyPay(dateOfPayment, salesPosEquipmentId);
-            var resourceUrl = $"{ResourceUrl}/FullyPay/{invoiceId}";
-            return PutAsync<bool>(resourceUrl, queryParams, cancellationToken);
+            return FullyPayCoreAsync(invoiceId, dateOfPayment, salesPosEquipmentId, null, cancellationToken);
+        }
+
+        /// <summary>
+        /// Fully pays a document with an explicit EET payment setting.
+        /// </summary>
+        /// <param name="invoiceId">Id of invoice.</param>
+        /// <param name="isEet">Whether the payment is for EET.</param>
+        /// <param name="dateOfPayment">Date of payment. An EET payment date cannot be in the future.</param>
+        /// <param name="salesPosEquipmentId">Sales POS equipment ID. Required when <paramref name="isEet"/> is true.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns><see cref="ApiResult{TData}"/> instance indicating whether full payment succeeded.</returns>
+        public Task<ApiResult<bool>> FullyPayAsync(int invoiceId, bool isEet, DateTime? dateOfPayment = null, int? salesPosEquipmentId = null, CancellationToken cancellationToken = default)
+        {
+            return FullyPayCoreAsync(invoiceId, dateOfPayment, salesPosEquipmentId, isEet, cancellationToken);
         }
 
         /// <inheritdoc/>
@@ -130,9 +139,21 @@ namespace IdokladSdk.Clients
             return PostAsync<IssuedDocumentPaymentPostModel, IssuedDocumentPaymentGetModel>(models, cancellationToken);
         }
 
-        private Dictionary<string, string> GetQueryParamsForFullyPay(DateTime? dateOfPayment, int? salesPosEquipmentId)
+        private Task<ApiResult<bool>> FullyPayCoreAsync(int invoiceId, DateTime? dateOfPayment, int? salesPosEquipmentId, bool? isEet, CancellationToken cancellationToken)
+        {
+            var queryParams = GetQueryParamsForFullyPay(dateOfPayment, salesPosEquipmentId, isEet);
+            var resourceUrl = $"{ResourceUrl}/FullyPay/{invoiceId}";
+            return PutAsync<bool>(resourceUrl, queryParams, cancellationToken);
+        }
+
+        private Dictionary<string, string> GetQueryParamsForFullyPay(DateTime? dateOfPayment, int? salesPosEquipmentId, bool? isEet)
         {
             var queryParams = new Dictionary<string, string>();
+            if (isEet.HasValue)
+            {
+                queryParams.Add("isEet", isEet.Value ? "true" : "false");
+            }
+
             if (dateOfPayment.HasValue)
             {
                 queryParams.Add("dateOfPayment", dateOfPayment.Value.ToString(Constants.DateFormat, CultureInfo.InvariantCulture));
