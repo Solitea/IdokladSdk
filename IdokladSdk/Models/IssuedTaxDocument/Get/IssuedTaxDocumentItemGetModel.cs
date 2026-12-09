@@ -1,5 +1,6 @@
 ﻿using IdokladSdk.Enums;
 using IdokladSdk.Models.Common;
+using IdokladSdk.Models.ReadOnly.VatCode;
 
 namespace IdokladSdk.Models.IssuedTaxDocument.Get
 {
@@ -27,6 +28,11 @@ namespace IdokladSdk.Models.IssuedTaxDocument.Get
         /// Gets or sets PriceType.
         /// </summary>
         public PriceType PriceType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the VAT code.
+        /// </summary>
+        public VatCodeGetModel VatCode { get; set; }
 
         /// <summary>
         /// Gets or sets VatCodeId.

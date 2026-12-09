@@ -39,11 +39,6 @@ namespace IdokladSdk.Models.IssuedInvoice
         public PaymentOptionGetModel PaymentOption { get; set; }
 
         /// <summary>
-        /// Gets or sets list of Id of accounted proforma invoices.
-        /// </summary>
-        public List<int> ProformaInvoices { get; set; }
-
-        /// <summary>
         /// Gets or sets salesPosEquipment.
         /// </summary>
         public SalesPosEquipmentGetModel SalesPosEquipment { get; set; }

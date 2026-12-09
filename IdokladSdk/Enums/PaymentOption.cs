@@ -1,4 +1,6 @@
-﻿namespace IdokladSdk.Enums
+﻿using System;
+
+namespace IdokladSdk.Enums
 {
     /// <summary>
     /// ReportPaymentOption.
@@ -16,8 +18,9 @@
         WithPayment,
 
         /// <summary>
-        /// WithOnlyEetPayment.
+        /// Includes all payments.
         /// </summary>
+        [Obsolete("The API includes all payments. Use WithPayment instead.")]
         WithOnlyEetPayment
     }
 }

@@ -79,6 +79,11 @@ namespace IdokladSdk.Requests.CreditNote.Filter
         public FilterItem<int> PartnerId { get; set; } = new FilterItem<int>(nameof(CreditNoteListGetModel.PartnerId));
 
         /// <summary>
+        /// Gets or sets the recurring invoice ID filter.
+        /// </summary>
+        public FilterItem<int> RecurringInvoiceId { get; set; } = new FilterItem<int>(nameof(RecurringInvoiceId));
+
+        /// <summary>
         /// Gets or sets numeric tag ids.
         /// </summary>
         public ContainTagIdFilterItem TagIds { get; set; } = new ContainTagIdFilterItem("TagIds");

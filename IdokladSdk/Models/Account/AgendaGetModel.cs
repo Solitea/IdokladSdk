@@ -14,6 +14,11 @@ namespace IdokladSdk.Models.Account
     public class AgendaGetModel : IEntityId
     {
         /// <summary>
+        /// Gets or sets the agreements for the agenda.
+        /// </summary>
+        public IEnumerable<AgendaAgreementModel> Agreements { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether editing of exported documents is allowed.
         /// </summary>
         public bool AllowEditExported { get; set; }

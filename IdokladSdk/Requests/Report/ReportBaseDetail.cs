@@ -47,11 +47,6 @@ namespace IdokladSdk.Requests.Report
                 {
                     queryParams.Add("resolution", option.Resolution.ToString());
                 }
-
-                if (option.PaymentOption == PaymentOption.WithOnlyEetPayment)
-                {
-                    queryParams.Add("onlyEetPayments", "true");
-                }
             }
 
             return queryParams;
@@ -66,11 +61,6 @@ namespace IdokladSdk.Requests.Report
                 if (option.Language != null)
                 {
                     queryParams.Add("language", option.Language.ToString());
-                }
-
-                if (option.PaymentOption == PaymentOption.WithOnlyEetPayment)
-                {
-                    queryParams.Add("onlyEetPayments", "true");
                 }
             }
 
